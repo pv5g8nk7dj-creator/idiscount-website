@@ -34,14 +34,16 @@ const grid=document.querySelector("#product-grid");
 const search=document.querySelector("#model-search");
 const filters=[...document.querySelectorAll(".filter")];
 let activeFilter="all";
-const tones=["tone-coral","tone-lilac","tone-blue","tone-mint","tone-sand","tone-violet","tone-lime","tone-ice","tone-dark"];
+
 let selectedModel = "";
 function cardMarkup(model,index,era){
   const safe=model.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-  const short=model.replace("iPhone ",""); const tone=tones[index%tones.length];
-  const initials=short.replace(" Pro Max","").replace(" Pro","").replace(" Plus","").replace(" mini","").replace(" Air","").replace(" Foldable");
-  const kind=model.includes("Pro Max")?"PRO MAX":model.includes("Pro")?"PRO":model.includes("Plus")?"PLUS":model.includes("mini")?"MINI":model.includes("Air")?"AIR":model.includes("e")?"VALUE":model==="iPhone Duo"?"FOLDABLE":"STANDARD";
-  return `<article class="product-card" data-name="${safe.toLowerCase()}" data-era="${era}"><div class="product-visual ${tone}"><span class="generation">${kind} MODEL</span><div class="device device-${(index%9)+1}"><i></i><b></b></div><span class="visual-model">${initials}</span></div><div class="product-info"><div><h3>${safe}</h3><p>Price and availability on enquiry</p></div><button class="enquire" data-model="${safe}" aria-label="View details for ${safe}">Details <span>↗</span></button></div></article>`;
+  const modelNumber=(model.match(/\\d+/)||[])[0]||"";
+  const family=model.includes("Pro Max")?"Pro Max":model.includes("Pro")?"Pro":model.includes("Plus")?"Plus":model.includes("mini")?"mini":model.includes("Air")?"Air":model.includes("Duo")?"Foldable":"Standard";
+  return `<article class="product-card product-card-clean" data-name="${safe.toLowerCase()}" data-era="${era}">
+    <div class="product-visual product-visual-clean"><span class="product-overline">iDISCOUNT · IPHONE COLLECTION</span><div class="product-model-name"><span>APPLE</span><strong>${modelNumber||"D"}</strong><small>${family.toUpperCase()}</small></div><span class="product-visual-foot">GENUINE MODEL PHOTOS COMING SOON</span></div>
+    <div class="product-info"><div><h3>${safe}</h3><p>Price and availability on enquiry</p></div><button class="enquire" data-model="${safe}" aria-label="View details for ${safe}">Details <span>↗</span></button></div>
+  </article>`;
 }
 function openProductModal(model){selectedModel=model;const modal=document.querySelector("#product-modal");modal.querySelector("#modal-title").textContent=model;modal.hidden=false;modal.setAttribute("aria-hidden","false");document.body.classList.add("modal-open");modal.querySelector(".modal-close").focus();}
 function closeProductModal(){const modal=document.querySelector("#product-modal");modal.hidden=true;modal.setAttribute("aria-hidden","true");document.body.classList.remove("modal-open");}
