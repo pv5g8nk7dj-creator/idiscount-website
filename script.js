@@ -26,7 +26,7 @@ const families = [
     ["iPhone 16e","e"],["iPhone 16","Standard"],["iPhone 16 Plus","Plus"],["iPhone 16 Pro","Pro"],["iPhone 16 Pro Max","Pro Max"]
   ]},
   {generation:"17 – 18",era:"17-18",models:[
-    ["iPhone 17e","e"],["iPhone 17","Standard"],["iPhone 17 Air","Air"],["iPhone 17 Pro","Pro"],["iPhone 17 Pro Max","Pro Max"],
+    ["iPhone 17e","e"],["iPhone 17","Standard"],["iPhone Air","Air"],["iPhone 17 Pro","Pro"],["iPhone 17 Pro Max","Pro Max"],
     ["iPhone 18 Pro","Pro"],["iPhone 18 Pro Max","Pro Max"],["iPhone Duo","Foldable"]
   ]}
 ];
