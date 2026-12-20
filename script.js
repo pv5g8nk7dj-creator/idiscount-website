@@ -35,17 +35,19 @@ const search=document.querySelector("#model-search");
 const filters=[...document.querySelectorAll(".filter")];
 let activeFilter="all";
 const tones=["tone-coral","tone-lilac","tone-blue","tone-mint","tone-sand","tone-violet","tone-lime","tone-ice","tone-dark"];
+let selectedModel = "";
 function cardMarkup(model,index,era){
   const safe=model.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-  const short=model.replace("iPhone ","");
-  const tone=tones[index%tones.length];
-  const initials=short.replace(" Pro Max","").replace(" Pro","").replace(" Plus","").replace(" mini","").replace(" Air","").replace(" Foldable","");
+  const short=model.replace("iPhone ",""); const tone=tones[index%tones.length];
+  const initials=short.replace(" Pro Max","").replace(" Pro","").replace(" Plus","").replace(" mini","").replace(" Air","").replace(" Foldable");
   const kind=model.includes("Pro Max")?"PRO MAX":model.includes("Pro")?"PRO":model.includes("Plus")?"PLUS":model.includes("mini")?"MINI":model.includes("Air")?"AIR":model.includes("e")?"VALUE":model==="iPhone Duo"?"FOLDABLE":"STANDARD";
-  return `<article class="product-card" data-name="${safe.toLowerCase()}" data-era="${era}">
-    <div class="product-visual ${tone}"><span class="generation">${kind} MODEL</span><div class="device device-${(index%9)+1}"><i></i><b></b></div><span class="visual-model">${initials}</span></div>
-    <div class="product-info"><div><h3>${safe}</h3><p>Price and availability on enquiry</p></div><button class="enquire" data-model="${safe}" aria-label="Enquire about ${safe}">Enquire <span>↗</span></button></div>
-  </article>`;
+  return `<article class="product-card" data-name="${safe.toLowerCase()}" data-era="${era}"><div class="product-visual ${tone}"><span class="generation">${kind} MODEL</span><div class="device device-${(index%9)+1}"><i></i><b></b></div><span class="visual-model">${initials}</span></div><div class="product-info"><div><h3>${safe}</h3><p>Price and availability on enquiry</p></div><button class="enquire" data-model="${safe}" aria-label="View details for ${safe}">Details <span>↗</span></button></div></article>`;
 }
+function openProductModal(model){selectedModel=model;const modal=document.querySelector("#product-modal");modal.querySelector("#modal-title").textContent=model;modal.hidden=false;modal.setAttribute("aria-hidden","false");document.body.classList.add("modal-open");modal.querySelector(".modal-close").focus();}
+function closeProductModal(){const modal=document.querySelector("#product-modal");modal.hidden=true;modal.setAttribute("aria-hidden","true");document.body.classList.remove("modal-open");}
+document.querySelector("#product-modal")?.addEventListener("click",event=>{if(event.target.closest("[data-close-modal]"))closeProductModal();});
+document.addEventListener("keydown",event=>{const modal=document.querySelector("#product-modal");if(event.key==="Escape"&&modal&&!modal.hidden)closeProductModal();});
+document.querySelector("#product-enquiry-form")?.addEventListener("submit",event=>{event.preventDefault();const values=Object.fromEntries(new FormData(event.currentTarget).entries());const message=[`Hello iDiscount, I'm interested in the ${selectedModel}.`,`Storage: ${values.storage}`,`Condition: ${values.condition}`,`Colour: ${values.colour.trim()||"No preference"}`,`Regional model: ${values.region}`,`SIM: ${values.sim}`,"Please confirm exact availability, price, battery health (if used), and the device's exact model number/SIM configuration."].join("\\n");window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`,"_blank","noopener");});
 function renderCatalogue(){
   const term=(search?.value||"").trim().toLowerCase();
   let index=0,visible=0,markup="";
@@ -59,11 +61,7 @@ function renderCatalogue(){
   });
   grid.innerHTML=markup;
   document.querySelector("#no-results").hidden=visible!==0;
-  grid.querySelectorAll(".enquire").forEach(button=>button.addEventListener("click",()=>{
-    const model=button.dataset.model;
-    const message=`Hello iDiscount, I'm interested in the ${model}. Please confirm current availability and price, storage options, condition, colour, regional model code (LL/A, J/A, ZP/A, KH/A if available), and whether it has a physical SIM slot or eSIM only.`;
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`,"_blank","noopener");
-  }));
+  grid.querySelectorAll(".enquire").forEach(button=>button.addEventListener("click",()=>openProductModal(button.dataset.model)));
 }
 search?.addEventListener("input",renderCatalogue);
 filters.forEach(button=>button.addEventListener("click",()=>{
